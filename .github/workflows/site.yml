@@ -60,7 +60,7 @@ jobs:
       - name: Deploy
         run: |
           pnpm exec dotenvx get -f .env.production --strict -ek DOTENV_PUBLIC_KEY_PRODUCTION DATABASE_URL > "$RUNNER_TEMP/secrets.json"
-          pnpm exec wrangler deploy --secrets-file "$RUNNER_TEMP/secrets.json"
+          pnpm exec cf deploy --prebuilt --secrets-file "$RUNNER_TEMP/secrets.json"
         env:
           DOTENV_PRIVATE_KEY_PRODUCTION: ${{ secrets.DOTENV_PRIVATE_KEY_PRODUCTION }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}

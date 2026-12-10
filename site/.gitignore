@@ -1,6 +1,7 @@
 node_modules/
 dist/
 .wrangler/
+.cloudflare/
 .tanstack/
 .css-types/
 .dev.vars*

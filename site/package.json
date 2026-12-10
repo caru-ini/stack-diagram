@@ -8,7 +8,7 @@
     "preview": "vp preview",
     "check": "vp check --fix",
     "check:ci": "vp check",
-    "check-types": "wrangler types && rm -rf .css-types && tcm -a -s -p '**/*.module.css' -o .css-types src && tsrs --noEmit",
+    "check-types": "cf workers types && rm -rf .css-types && tcm -a -s -p '**/*.module.css' -o .css-types src && tsrs --noEmit",
     "test": "vp test",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
@@ -32,20 +32,20 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
-    "@cloudflare/vite-plugin": "^1.66.0",
+    "@cloudflare/vite-plugin": "^2.0.1",
     "@dotenvx/dotenvx": "^2.38.1",
     "@types/node": "^26.6.6",
     "@types/pg": "^8.23.1",
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.1.2",
+    "cf": "^1.0.0",
     "drizzle-kit": "^0.31.11",
     "tsrs": "0.20.1-ts7.1.0-beta",
     "typed-css-modules": "^0.9.1",
     "typescript": "^7.0.2",
     "vite": "npm:@voidzero-dev/vite-plus-core@1.4.0",
-    "vite-plus": "1.4.0",
-    "wrangler": "^4.156.0"
+    "vite-plus": "1.4.0"
   },
   "engines": {
     "node": ">=24.22"

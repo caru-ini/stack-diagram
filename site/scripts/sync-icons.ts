@@ -167,9 +167,8 @@ async function main() {
           const file = join(dir, objectKey.replace("/", "-"));
           await writeFile(file, value);
           const { contentType } = options.httpMetadata;
-          const target = `${BUCKET}/${objectKey}`;
-          const args = ["r2", "object", "put", target, "--file", file, "--remote"];
-          await run("wrangler", [...args, "--content-type", contentType]);
+          const args = ["r2", "objects", "put", objectKey, "--bucket-name", BUCKET, "--file", file];
+          await run("cf", [...args, "--content-type", contentType]);
         },
       };
       const store = async () => {

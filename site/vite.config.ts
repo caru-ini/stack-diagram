@@ -2,7 +2,7 @@ import { defineConfig, lazyPlugins } from "vite-plus";
 
 const GENERATED = [
   "**/routeTree.gen.ts",
-  "worker-configuration.d.ts",
+  "**/.cloudflare/**",
   "**/dist/**",
   "**/.wrangler/**",
   "**/.css-types/**",

@@ -9,12 +9,12 @@ Read `AGENTS.md` before changing code.
 ```bash
 pnpm install
 pnpm check        # format and lint, with fixes
-pnpm check-types  # wrangler types, CSS module types, tsrs
+pnpm check-types  # cf workers types, CSS module types, tsrs
 pnpm test
 pnpm build
 ```
 
-`pnpm dev` runs the site against real Cloudflare bindings, so it needs `wrangler login`, a `.dev.vars` file with the secrets listed below, and a Postgres connection string in both `CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_HYPERDRIVE` and `CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_HYPERDRIVE_CACHED`.
+`pnpm dev` runs the site against real Cloudflare bindings, so it needs `pnpm exec cf auth login`, a `.dev.vars` file with the secrets listed below, and a Postgres connection string in `LOCAL_DATABASE_URL`, which both Hyperdrive bindings use.
 
 ## Setup
 
@@ -39,7 +39,7 @@ These are one-time, manual steps. Nothing in the repo creates cloud resources.
 6. API token: create one from the "Edit Cloudflare Workers" template, limited to this account. It goes to GitHub as `CLOUDFLARE_API_TOKEN`.
 7. Security → WAF → Rate limiting rules: one rule for `http.request.method eq "POST" and http.request.uri.path eq "/api/stacks"`, 5 requests per 10 seconds per IP, block. Turn on Bot Fight Mode.
 8. Notifications: add usage-based billing alerts for Workers, R2, Images and Workers AI.
-9. Hyperdrive: create two configs on Neon's direct connection string (not the pooled one), and put their ids in `wrangler.jsonc`: `stack-diagram-gallery` with `--caching-disabled` for `HYPERDRIVE`, and `stack-diagram-gallery-cached` with the default cache for `HYPERDRIVE_CACHED`. Give each `--origin-connection-limit=20`.
+9. Hyperdrive: create two configs on Neon's direct connection string (not the pooled one), and put their ids in `cloudflare.config.ts`: `stack-diagram-gallery` with caching disabled for `HYPERDRIVE`, and `stack-diagram-gallery-cached` with the default cache for `HYPERDRIVE_CACHED`. Give each an origin connection limit of 20.
 
 ### Secrets
 
@@ -68,7 +68,7 @@ A random value comes from `openssl rand -base64 32`.
 
 ### Deploy
 
-`.github/workflows/site.yml` deploys when a push to `main` changes `site/`: after the checks pass, it builds, applies the migrations and runs `wrangler deploy` with the secrets from `.env.production`. Run the workflow from the Actions tab to deploy again without a change.
+`.github/workflows/site.yml` deploys when a push to `main` changes `site/`: after the checks pass, it builds, applies the migrations and runs `cf deploy` with the secrets from `.env.production`. Run the workflow from the Actions tab to deploy again without a change.
 
 After the first deploy, add the custom domain `stacks.caru.moe` to the Worker (Workers → stack-diagram-gallery → Settings → Domains & Routes).
 
@@ -77,7 +77,7 @@ After the first deploy, add the custom domain `stacks.caru.moe` to the Worker (W
 Posts get their logos from the `icons` table. Fill it after the deploy that creates the table, and again when svgl adds logos or a name is added to the list in `scripts/sync-icons.ts`:
 
 ```bash
-pnpm exec wrangler login
+pnpm exec cf auth login
 pnpm exec dotenvx run -f .env.production -- pnpm icons:sync
 ```
 
@@ -85,4 +85,4 @@ It reads svgl's list once from its API and takes the files from svgl's GitHub re
 
 ## Limits
 
-Submissions stop for the day (UTC) at `DAILY_LIMIT` (200) uploads, or `DAILY_LIMIT_PER_IP` (5) from one address. Deleted posts still count. Switch to review or closed from `/admin` when something goes wrong; `SUBMISSIONS` in `wrangler.jsonc` is the fallback.
+Submissions stop for the day (UTC) at `DAILY_LIMIT` (200) uploads, or `DAILY_LIMIT_PER_IP` (5) from one address. Deleted posts still count. Switch to review or closed from `/admin` when something goes wrong; `SUBMISSIONS` in `cloudflare.config.ts` is the fallback.
