@@ -4,7 +4,7 @@ import { cx } from "@/lib/cx.ts";
 
 import styles from "./tech-logo.module.css";
 
-/** An official logo at a fixed height, up to 1.5 × the height wide, or 2.5 × for a wordmark. A tech without a logo, or whose logo fails, gets a hollow tile like the site mark. */
+/** An official logo at a fixed height, up to 1.5 × the height wide, or 2.5 × for a wordmark. A tech without a logo, or whose logo fails, gets a small gray dot. */
 export function TechLogo({
   src,
   alt,

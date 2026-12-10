@@ -10,7 +10,7 @@ import styles from "./filter-chip.module.css";
 type FilterChipProps = Omit<useRender.ComponentProps<"button">, "children"> & {
   label: string;
   count?: number;
-  /** A tech's logo; null draws the fallback tile, leaving it out draws nothing. */
+  /** A tech's logo; null draws the fallback dot, leaving it out draws nothing. */
   logo?: string | null;
   wide?: boolean;
   icon?: ReactNode;

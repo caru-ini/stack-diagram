@@ -27,8 +27,8 @@
 }
 
 .fallback {
-  width: var(--side);
-  height: var(--side);
-  border: calc(var(--side) / 6) solid var(--eye-iris);
-  border-radius: calc(var(--side) * var(--radius-tile-ratio));
+  width: calc(var(--side) * 3 / 8);
+  height: calc(var(--side) * 3 / 8);
+  border-radius: var(--radius-pill);
+  background-color: var(--base-stone);
 }
