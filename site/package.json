@@ -11,7 +11,8 @@
     "check-types": "wrangler types && rm -rf .css-types && tcm -a -s -p '**/*.module.css' -o .css-types src && tsrs --noEmit",
     "test": "vp test",
     "db:generate": "drizzle-kit generate",
-    "db:migrate": "drizzle-kit migrate"
+    "db:migrate": "drizzle-kit migrate",
+    "icons:sync": "node scripts/sync-icons.ts"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",

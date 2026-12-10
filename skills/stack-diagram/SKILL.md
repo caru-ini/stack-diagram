@@ -149,7 +149,7 @@ Point out anything that looks internal — hostnames, IPs, customer or company n
 python3 scripts/share.py submit out.png out-dark.png --title "..." --stack "..." --name "..." [--github LOGIN] [--icons DIR]
 ```
 
-`--stack` lists the technologies, comma-separated, by their official names. Write `Name=key` to show a technology's logo beside it in the gallery: `key` is its entry in the icons dir's `manifest.json`, and `--icons` takes that dir (`<icons-dir>` from Step 2). A name without `=` goes without a logo, for example `--stack "Next.js=nextjs,Hono=hono,Neon" --icons <icons-dir>`. The gallery shows logos from svgl, gilbarbara/logos, devicon, Kubernetes Community icons and CNCF Artwork; AWS, Google Cloud, Azure and Databricks product icons, Lucide and logos from a brand's own site or repo go without one.
+`--stack` lists the technologies, comma-separated, by their official names. The gallery shows only logos it already has (every svgl logo and a few others) and picks one by name, so a name without `=` still gets its logo when the gallery knows it. Write `Name=key` to pick the logo you used even when the name differs from svgl's title: `key` is its entry in the icons dir's `manifest.json`, and `--icons` takes that dir (`<icons-dir>` from Step 2). For example `--stack "Next.js=nextjs,Hono=hono,Neon" --icons <icons-dir>`. AWS, Google Cloud, Azure and Databricks product icons, Lucide and logos from a brand's own site or repo go without one.
 
 If `share.py` rejects a PNG as too large, re-render with a lower `--scale` and show the new pair before sending.
 

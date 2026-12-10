@@ -1,10 +1,10 @@
 import { env } from "cloudflare:workers";
-import { count, gte, lt, sql } from "drizzle-orm";
+import { count, gte, inArray, lt, or, sql } from "drizzle-orm";
 
 import { clientKey } from "@/lib/client-key.ts";
 import { randomToken, sha256 } from "@/lib/crypto.ts";
 import { type Db, getDb } from "@/lib/db/client.ts";
-import { stacks, usedChallenges } from "@/lib/db/schema.ts";
+import { icons, stacks, usedChallenges } from "@/lib/db/schema.ts";
 import { stackImageKey } from "@/lib/public-stack.ts";
 import { getSubmissionMode } from "@/lib/settings.ts";
 import { deleteStackFiles } from "@/lib/storage.ts";
@@ -12,8 +12,9 @@ import { deleteStackFiles } from "@/lib/storage.ts";
 import { powBits } from "./challenge.ts";
 import { lookUpGitHubId } from "./github.ts";
 import { catchErrors, fail } from "./http.ts";
-import { storeIcons } from "./icons.ts";
+import { allowedIconUrl, matchIcons, nameKeys } from "./icons.ts";
 import { type Accepted, intake } from "./intake.ts";
+import type { Meta } from "./meta.ts";
 import { classify, decide } from "./moderation.ts";
 import { newStackId } from "./stack-id.ts";
 import { intVar } from "./vars.ts";
@@ -35,6 +36,16 @@ async function useChallenge(db: Db, challenge: string, ipHash: string) {
       .returning({ hash: usedChallenges.hash });
   });
   return inserted.length > 0;
+}
+
+async function lookUpIcons(db: Db, stack: Meta["stack"]) {
+  const urls = stack.map((item) => allowedIconUrl(item.icon)).filter((url) => url !== null);
+  const names = stack.flatMap((item) => nameKeys(item.name));
+  const rows = await db
+    .select()
+    .from(icons)
+    .where(or(inArray(icons.name, names), urls.length > 0 ? inArray(icons.url, urls) : undefined));
+  return matchIcons(stack, rows);
 }
 
 // Spent proofs, not posts, so deleting a post or failing to publish one never frees a slot.
@@ -86,7 +97,7 @@ async function publish(db: Db, ipHash: string, post: Accepted) {
       return null;
     }),
     meta.github ? lookUpGitHubId(meta.github, env.GITHUB_TOKEN) : null,
-    storeIcons(env.BUCKET, meta.stack),
+    lookUpIcons(db, meta.stack),
   ]);
   if (!images) {
     return fail(400, "Could not read the PNGs");

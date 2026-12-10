@@ -1,11 +1,13 @@
 import { afterEach, describe, expect, it, vi } from "vite-plus/test";
 
 import {
-  MAX_ICON_FETCHES,
   allowedIconUrl,
   isSafeSvg,
+  matchIcons,
+  nameKeys,
   readIcon,
-  storeIcons,
+  storeIcon,
+  storeIconBytes,
   svgIsWide,
 } from "./icons.ts";
 import { pngBytes } from "./test-png.ts";
@@ -134,45 +136,25 @@ describe("wide detection", () => {
   });
 });
 
-describe("storeIcons", () => {
+describe("storeIcon", () => {
   afterEach(() => {
     vi.unstubAllGlobals();
-  });
-
-  it("fetches each URL once, light logos first, and at most 24 in all", async () => {
-    const fetched = serve(() => new Response(SVG));
-    const stack = Array.from({ length: 20 }, (_, i) => ({
-      name: `Tech ${i}`,
-      icon: `https://svgl.app/library/${i}.svg`,
-      iconDark: `https://svgl.app/library/${i}_dark.svg`,
-    }));
-    const first = "https://svgl.app/library/0.svg";
-    stack.push({ name: "Again", icon: first, iconDark: first });
-    const stored = await storeIcons(bucket().bucket, stack);
-    expect(fetched.length).toBe(MAX_ICON_FETCHES);
-    expect(new Set(fetched).size).toBe(MAX_ICON_FETCHES);
-    expect(fetched.slice(0, 20).every((url) => !url.includes("_dark"))).toBe(true);
-    expect(stored.at(-1)?.iconKey).toBe(stored[0]?.iconKey);
-    expect(stored.at(-1)?.iconDarkKey).toBe(stored[0]?.iconKey);
-    expect(stored.filter((item) => item.iconDarkKey).length).toBe(5);
   });
 
   it("stores by content hash, so the same logo is stored once", async () => {
     serve(() => new Response(SVG));
     const store = bucket();
-    const stored = await storeIcons(store.bucket, [
-      { name: "A", icon: "https://svgl.app/library/a.svg" },
-      {
-        name: "B",
-        icon: "https://raw.githubusercontent.com/devicons/devicon/master/icons/b/b.svg",
-      },
-    ]);
+    const a = await storeIcon(store.bucket, "https://svgl.app/library/a.svg");
+    const b = await storeIcon(
+      store.bucket,
+      "https://raw.githubusercontent.com/devicons/devicon/master/icons/b/b.svg",
+    );
     expect(store.keys.size).toBe(1);
-    expect(stored[0]?.iconKey).toMatch(/^icons\/[0-9a-f]{64}\.svg$/);
-    expect(stored[1]?.iconKey).toBe(stored[0]?.iconKey);
+    expect(a?.key).toMatch(/^icons\/[0-9a-f]{64}\.svg$/);
+    expect(b?.key).toBe(a?.key);
   });
 
-  it("leaves out an icon that fails, keeping the rest of the post", async () => {
+  it("refuses redirects, huge files, scripts, misses and URLs off the allowlist", async () => {
     const fetched = serve((url) => {
       if (url.includes("redirect")) {
         return new Response(null, { status: 302, headers: { location: "https://evil.test/" } });
@@ -185,22 +167,81 @@ describe("storeIcons", () => {
       }
       return new Response(utf8("not found"), { status: 404 });
     });
-    const stored = await storeIcons(bucket().bucket, [
-      { name: "Redirect", icon: "https://svgl.app/library/redirect.svg" },
-      { name: "Huge", icon: "https://svgl.app/library/huge.svg" },
-      { name: "Script", icon: "https://svgl.app/library/script.svg" },
-      { name: "Missing", icon: "https://svgl.app/library/missing.svg" },
-      { name: "Elsewhere", icon: "https://evil.test/logo.svg" },
-      { name: "None" },
-    ]);
+    const store = bucket();
+    for (const url of [
+      "https://svgl.app/library/redirect.svg",
+      "https://svgl.app/library/huge.svg",
+      "https://svgl.app/library/script.svg",
+      "https://svgl.app/library/missing.svg",
+      "https://evil.test/logo.svg",
+    ]) {
+      expect(await storeIcon(store.bucket, url)).toBeNull();
+    }
     expect(fetched.length).toBe(4);
-    expect(stored).toEqual(
-      ["Redirect", "Huge", "Script", "Missing", "Elsewhere", "None"].map((name) => ({
-        name,
-        iconKey: null,
-        iconDarkKey: null,
-        wide: false,
-      })),
+    expect(store.keys.size).toBe(0);
+  });
+});
+
+describe("storeIconBytes", () => {
+  it("refuses files over 64 KB and scripts, as a fetched icon would be", async () => {
+    const store = bucket();
+    expect(await storeIconBytes(store.bucket, utf8(`${SVG}${" ".repeat(64 * 1024)}`))).toBeNull();
+    expect(
+      await storeIconBytes(store.bucket, utf8(SVG.replace("<path", "<script/><path"))),
+    ).toBeNull();
+    expect((await storeIconBytes(store.bucket, utf8(SVG)))?.key).toMatch(
+      /^icons\/[0-9a-f]{64}\.svg$/,
     );
+    expect(store.keys.size).toBe(1);
+  });
+});
+
+describe("nameKeys", () => {
+  it("drops case, spaces and dots but keeps + and #", () => {
+    expect(nameKeys("Better Auth")).toEqual(["betterauth"]);
+    expect(nameKeys("C++")).toEqual(["c++"]);
+    expect(nameKeys("C#")).toEqual(["c#"]);
+  });
+
+  it("also tries a name without a trailing js", () => {
+    expect(nameKeys("Vue.js")).toEqual(["vuejs", "vue"]);
+    expect(nameKeys("Nodejs")).toEqual(["nodejs", "node"]);
+    expect(nameKeys("ts")).toEqual(["ts"]);
+  });
+});
+
+const row = (name: string, url: string | null, iconKey: string) => ({
+  name,
+  url,
+  iconKey,
+  iconDarkKey: null,
+  wide: false,
+});
+
+describe("matchIcons", () => {
+  const rows = [
+    row("vite", "https://svgl.app/library/vite.svg", "icons/vite.svg"),
+    row("vue", "https://svgl.app/library/vue.svg", "icons/vue.svg"),
+    row("githubactions", null, "icons/actions.svg"),
+  ];
+
+  it("takes the logo the URL names, else the one the name has", () => {
+    expect(
+      matchIcons(
+        [
+          { name: "Something", icon: "https://svgl.app/library/vite.svg" },
+          { name: "GitHub Actions" },
+          { name: "Vue.js", icon: "https://svgl.app/library/unknown.svg" },
+          { name: "Unknown" },
+        ],
+        rows,
+      ).map((item) => item.iconKey),
+    ).toEqual(["icons/vite.svg", "icons/actions.svg", "icons/vue.svg", null]);
+  });
+
+  it("keeps each item's name and gives a missing logo no keys", () => {
+    expect(matchIcons([{ name: "Unknown" }], rows)).toEqual([
+      { name: "Unknown", iconKey: null, iconDarkKey: null, wide: false },
+    ]);
   });
 });

@@ -20,6 +20,7 @@ TanStack Start on Cloudflare Workers (`@cloudflare/vite-plugin`, custom `src/ser
 | `src/lib`                | Shared logic: db, crypto, client key, settings, `PublicStack`               |
 | `src/styles/globals.css` | Design tokens and base styles                                               |
 | `drizzle/`               | Generated migrations                                                        |
+| `scripts/`               | Maintenance scripts run with node against production                        |
 
 ## Where this repo differs from common defaults
 
@@ -55,6 +56,7 @@ Figma file `bVLJGqMKwxAOCMYlMmsswM`: Foundations, Components, and Screens with a
 - `/files/icons/*` serves an icon only while a published post references it, so the bucket can't be used as free hosting.
 - Read endpoints validate every query parameter, rate-limit misses with `READ_LIMITER`, and generate OG images only for published posts. `/files/*` and `/og/*` ignore the query string, so `src/server.ts` caches them by path alone.
 - Server functions send only intended errors (`httpError`, `notFound`, `redirect`) to the browser; `src/start.ts` replaces any other error, such as a database error with its SQL, with a generic message. Error pages show fixed text, never `error.message`.
+- A post never makes the server fetch an icon, so it can't be used to flood other hosts or the bucket. Its logos come from the `icons` table, by the URL `share.py` sends or else by the tech's name, and a tech found in neither way goes without one. `pnpm icons:sync` fills the table with every svgl logo, the names listed in the script and the logos published posts already use.
 - Icons come only from the curated sets in `ICON_PREFIXES` (svgl, gilbarbara/logos, devicon on `master`, and the Kubernetes icons and CNCF artwork at the commits `fetch_icons.py` pins), never from any other GitHub repo or ref: raw.githubusercontent.com serves a fork's commits under the parent's path. A new pin in `fetch_icons.py` needs the same change in `share.py` and `ICON_PREFIXES`. Icons are served with `Content-Security-Policy: default-src 'none'; style-src 'unsafe-inline'; sandbox` and `X-Content-Type-Options: nosniff`, and rendered only through `<img>`. A home filter chip uses its tech's most common icon.
 - `getSubmissionMode` (`src/lib/settings.ts`) decides open, review or closed; the settings row overrides the `SUBMISSIONS` var, and an unknown value means review.
 - Statuses are `published`, `held` and `hidden`. Three reports hide a post, or one exposure report under the rule below. A post hidden by reports stays in the Admin queue until an admin publishes it (which overrules the reporters) or hides it (which confirms the reports).

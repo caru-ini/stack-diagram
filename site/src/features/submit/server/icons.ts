@@ -1,4 +1,4 @@
-import type { StackItem } from "@/lib/db/schema.ts";
+import type { icons, StackItem } from "@/lib/db/schema.ts";
 
 import type { Meta } from "./meta.ts";
 import { pngSize } from "./png.ts";
@@ -14,7 +14,6 @@ export const ICON_PREFIXES = [
   "https://raw.githubusercontent.com/cncf/artwork/bffd512a8b625f15cf5f8e0427469380b5768e90/projects/",
 ] as const;
 
-export const MAX_ICON_FETCHES = 24;
 const ICON_TIMEOUT = 5000;
 const MAX_ICON_BYTES = 64 * 1024;
 // svgl marks run up to 2.9:1 (Cloudflare's cloud is 2.2); every svgl logo past 3:1 is a wordmark.
@@ -22,6 +21,7 @@ const WIDE_ASPECT = 3;
 
 type Icon = { ext: "svg" | "png" | "webp"; contentType: string; wide: boolean };
 type StoredIcon = { key: string; wide: boolean };
+type IconRow = Pick<typeof icons.$inferSelect, "name" | "url" | "iconKey" | "iconDarkKey" | "wide">;
 type IconBucket = {
   head(key: string): Promise<unknown>;
   put(
@@ -83,18 +83,13 @@ export function readIcon(bytes: Uint8Array): Icon | null {
 const toHex = (buffer: ArrayBuffer) =>
   Array.from(new Uint8Array(buffer), (byte) => byte.toString(16).padStart(2, "0")).join("");
 
-async function storeIcon(bucket: IconBucket, url: string): Promise<StoredIcon | null> {
-  // A redirect could leave the allowlist, so only a direct 200 counts.
-  const response = await fetch(url, {
-    redirect: "manual",
-    signal: AbortSignal.timeout(ICON_TIMEOUT),
-  });
-  if (response.status !== 200 || !response.body) {
-    return null;
-  }
-  const bytes = await readAtMost(response.body, MAX_ICON_BYTES);
-  const icon = bytes && readIcon(bytes);
-  if (!bytes || !icon) {
+/** Stores an icon under its content hash; null when it is not a safe image or too large. */
+export async function storeIconBytes(
+  bucket: IconBucket,
+  bytes: Uint8Array<ArrayBuffer>,
+): Promise<StoredIcon | null> {
+  const icon = bytes.byteLength <= MAX_ICON_BYTES ? readIcon(bytes) : null;
+  if (!icon) {
     return null;
   }
   const key = `icons/${toHex(await crypto.subtle.digest("SHA-256", bytes))}.${icon.ext}`;
@@ -104,35 +99,45 @@ async function storeIcon(bucket: IconBucket, url: string): Promise<StoredIcon | 
   return { key, wide: icon.wide };
 }
 
-/** Light logos first, each URL once, at most 24; a failed icon is left out, never the post. */
-export async function storeIcons(bucket: IconBucket, stack: Meta["stack"]): Promise<StackItem[]> {
-  const wanted = [...stack.map((item) => item.icon), ...stack.map((item) => item.iconDark)];
-  const urls = [...new Set(wanted.map(allowedIconUrl).filter((url) => url !== null))].slice(
-    0,
-    MAX_ICON_FETCHES,
-  );
-  const stored = new Map(
-    urls.map((url) => [
-      url,
-      storeIcon(bucket, url).catch((error: unknown) => {
-        console.error("icon", url, error);
-        return null;
-      }),
-    ]),
-  );
-  const lookUp = (url: string | undefined) => {
-    const key = allowedIconUrl(url);
-    return key === null ? null : (stored.get(key) ?? null);
-  };
-  return Promise.all(
-    stack.map(async (item) => {
-      const [light, dark] = await Promise.all([lookUp(item.icon), lookUp(item.iconDark)]);
-      return {
-        name: item.name,
-        iconKey: light?.key ?? null,
-        iconDarkKey: dark?.key ?? null,
-        wide: (light ?? dark)?.wide ?? false,
-      };
-    }),
-  );
+/** Fetches an icon from the allowlist and stores it as `storeIconBytes` does. */
+export async function storeIcon(bucket: IconBucket, url: string): Promise<StoredIcon | null> {
+  if (allowedIconUrl(url) !== url) {
+    return null;
+  }
+  // A redirect could leave the allowlist, so only a direct 200 counts.
+  const response = await fetch(url, {
+    redirect: "manual",
+    signal: AbortSignal.timeout(ICON_TIMEOUT),
+  });
+  if (response.status !== 200 || !response.body) {
+    return null;
+  }
+  const bytes = await readAtMost(response.body, MAX_ICON_BYTES);
+  return bytes ? storeIconBytes(bucket, bytes) : null;
+}
+
+// Keeps + and #, so C, C++ and C# stay apart; "Vue.js" also tries "Vue", as svgl titles it.
+export function nameKeys(name: string) {
+  const key = name.toLowerCase().replace(/[^a-z0-9+#]/g, "");
+  return key.length > 4 && key.endsWith("js") ? [key, key.slice(0, -2)] : [key];
+}
+
+/** Each tech's logo from the icons table: the one its URL names, else the one its name has. */
+export function matchIcons(stack: Meta["stack"], rows: IconRow[]): StackItem[] {
+  const byUrl = new Map(rows.flatMap((row) => (row.url === null ? [] : [[row.url, row] as const])));
+  const byName = new Map(rows.map((row) => [row.name, row]));
+  return stack.map((item) => {
+    const url = allowedIconUrl(item.icon);
+    const row =
+      (url === null ? undefined : byUrl.get(url)) ??
+      nameKeys(item.name)
+        .map((key) => byName.get(key))
+        .find((found) => found !== undefined);
+    return {
+      name: item.name,
+      iconKey: row?.iconKey ?? null,
+      iconDarkKey: row?.iconDarkKey ?? null,
+      wide: row?.wide ?? false,
+    };
+  });
 }

@@ -72,6 +72,17 @@ A random value comes from `openssl rand -base64 32`.
 
 After the first deploy, add the custom domain `stacks.caru.moe` to the Worker (Workers → stack-diagram-gallery → Settings → Domains & Routes).
 
+### Icons
+
+Posts get their logos from the `icons` table. Fill it after the deploy that creates the table, and again when svgl adds logos or a name is added to the list in `scripts/sync-icons.ts`:
+
+```bash
+pnpm exec wrangler login
+pnpm exec dotenvx run -f .env.production -- pnpm icons:sync
+```
+
+It reads svgl's list once from its API and takes the files from svgl's GitHub repository in one download, never from svgl.app one by one. Then it uploads new logos to R2, updates the table, and gives posts without a logo the one their name now has. Running it again changes nothing. svgl's API refuses calls for a few minutes after a burst; the script then stops before writing anything.
+
 ## Limits
 
 Submissions stop for the day (UTC) at `DAILY_LIMIT` (200) uploads, or `DAILY_LIMIT_PER_IP` (5) from one address. Deleted posts still count. Switch to review or closed from `/admin` when something goes wrong; `SUBMISSIONS` in `wrangler.jsonc` is the fallback.

@@ -1,5 +1,6 @@
 import { sql } from "drizzle-orm";
 import {
+  boolean,
   index,
   integer,
   jsonb,
@@ -103,6 +104,21 @@ export const usedChallenges = pgTable(
     createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [index("used_challenges_created_at_idx").on(t.createdAt)],
+);
+
+/** The logos a post can use, by tech name and source URL; `pnpm icons:sync` fills it, so a post never makes the server fetch one. */
+export const icons = pgTable(
+  "icons",
+  {
+    name: text().primaryKey(),
+    iconKey: text().notNull(),
+    iconDarkKey: text(),
+    wide: boolean().notNull(),
+    url: text(),
+    darkUrl: text(),
+    updatedAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("icons_url_idx").on(t.url)],
 );
 
 /** Runtime switches the admin page changes; `submissions` overrides the SUBMISSIONS var. */
