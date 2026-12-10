@@ -3,7 +3,7 @@ import { getRequest } from "@tanstack/react-start/server";
 import { env } from "cloudflare:workers";
 
 import { clientKey } from "@/lib/client-key.ts";
-import { getDb } from "@/lib/db/client.ts";
+import { getCachedDb } from "@/lib/db/client.ts";
 
 import { GalleryInput, httpError, strictInput } from "./params.ts";
 import { listStacks, topTechs } from "./stacks.ts";
@@ -19,7 +19,7 @@ export const fetchGallery = createServerFn({ method: "GET" })
     if (!success) {
       throw httpError(429, "Too many requests");
     }
-    const db = getDb();
+    const db = getCachedDb();
     const [page, { techs, total }] = await Promise.all([
       listStacks(db, { ...data, limit: PAGE_SIZE }),
       topTechs(db),

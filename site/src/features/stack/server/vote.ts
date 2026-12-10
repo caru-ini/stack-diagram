@@ -58,28 +58,28 @@ export const castVote = createServerFn({ method: "POST" })
         throw httpError(429, error);
       }
     }
-    const mine = and(eq(votes.stackId, stack.id), eq(votes.voterHash, voter));
-    const write =
-      data.value === 0
-        ? db.delete(votes).where(mine)
-        : db
-            .insert(votes)
-            .values({ stackId: stack.id, voterHash: voter, ipHash: ip, value: data.value })
-            .onConflictDoUpdate({
-              target: [votes.stackId, votes.voterHash],
-              set: { value: data.value },
-            });
-    // The row lock queues votes on one post, so each total includes every vote committed before it.
-    const [, , [updated]] = await db.batch([
-      db.select({ id: stacks.id }).from(stacks).where(eq(stacks.id, stack.id)).for("update"),
-      write,
-      db
+    const updated = await db.transaction(async (tx) => {
+      // The row lock queues votes on one post, so each total includes every vote committed before it.
+      await tx.select({ id: stacks.id }).from(stacks).where(eq(stacks.id, stack.id)).for("update");
+      if (data.value === 0) {
+        await tx.delete(votes).where(and(eq(votes.stackId, stack.id), eq(votes.voterHash, voter)));
+      } else {
+        await tx
+          .insert(votes)
+          .values({ stackId: stack.id, voterHash: voter, ipHash: ip, value: data.value })
+          .onConflictDoUpdate({
+            target: [votes.stackId, votes.voterHash],
+            set: { value: data.value },
+          });
+      }
+      const [row] = await tx
         .update(stacks)
         .set({
           score: sql`(select coalesce(sum(${votes.value}), 0) from ${votes} where ${votes.stackId} = ${stack.id})::int`,
         })
         .where(eq(stacks.id, stack.id))
-        .returning({ score: stacks.score }),
-    ]);
+        .returning({ score: stacks.score });
+      return row;
+    });
     return { score: updated?.score ?? 0, vote: data.value };
   });

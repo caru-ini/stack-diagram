@@ -1,7 +1,7 @@
 import { env } from "cloudflare:workers";
 
 import { clientKey } from "@/lib/client-key.ts";
-import { getDb } from "@/lib/db/client.ts";
+import { getCachedDb } from "@/lib/db/client.ts";
 
 import { parseListQuery } from "./params.ts";
 import { listStacks, topTechs } from "./stacks.ts";
@@ -20,7 +20,7 @@ export async function handleList(request: Request): Promise<Response> {
       { status: 429, headers: { "Retry-After": "60" } },
     );
   }
-  const db = getDb();
+  const db = getCachedDb();
   const [page, techs] = await Promise.all([
     listStacks(db, query),
     query.include === "techs" ? topTechs(db) : null,

@@ -4,7 +4,7 @@ Read this before changing anything here. It holds only what every change needs a
 
 ## Stack
 
-TanStack Start on Cloudflare Workers (`@cloudflare/vite-plugin`, custom `src/server.ts`), React 19, Vite+ (`vp`), TypeScript 7 checked with `tsrs`. Neon Postgres through Drizzle (`neon-http`), Neon Auth (`@neon/auth`, Better Auth with GitHub). Bindings: R2 `BUCKET`, Images `IMAGES`, Workers AI `AI` (Clef through AI Gateway), rate limits `SUBMIT_LIMITER`, `ACTION_LIMITER` and `READ_LIMITER`. UI is Base UI (`@base-ui/react`) with CSS Modules and Phosphor icons.
+TanStack Start on Cloudflare Workers (`@cloudflare/vite-plugin`, custom `src/server.ts`), React 19, Vite+ (`vp`), TypeScript 7 checked with `tsrs`. Neon Postgres through Hyperdrive and Drizzle (`node-postgres`), Neon Auth (`@neon/auth`, Better Auth with GitHub). Bindings: Hyperdrive `HYPERDRIVE` (no query cache) and `HYPERDRIVE_CACHED`, R2 `BUCKET`, Images `IMAGES`, Workers AI `AI` (Clef through AI Gateway), rate limits `SUBMIT_LIMITER`, `ACTION_LIMITER` and `READ_LIMITER`. UI is Base UI (`@base-ui/react`) with CSS Modules and Phosphor icons.
 
 ## Verify a change
 
@@ -33,8 +33,8 @@ TanStack Start on Cloudflare Workers (`@cloudflare/vite-plugin`, custom `src/ser
 - Comments only for design decisions and logic that is hard to follow, one line, in English.
 - UI copy is short, plain, factual English: no taglines, no flourishes, nothing that only describes the implementation.
 - Never edit a migration. Change `src/lib/db/schema.ts` and run `pnpm db:generate`.
-- Deploys run only from `.github/workflows/site.yml` on `main`, which applies the migrations first. Every Worker secret, `TURNSTILE_SITE_KEY` and `ADMIN_GITHUB_IDS` included, is encrypted with dotenvx in `.env.production` and ships with `wrangler deploy --secrets-file`.
-- `@neondatabase/serverless` is pinned to 1.1.0: the 1.2.0 bundle reassigns `const` bindings, so rolldown refuses it and it would throw at run time. Recheck before upgrading.
+- Deploys run only from `.github/workflows/site.yml` on `main`, which applies the migrations first. Every Worker secret, `TURNSTILE_SITE_KEY` and `ADMIN_GITHUB_IDS` included, is encrypted with dotenvx in `.env.production` and ships with `wrangler deploy --secrets-file`. `DATABASE_URL` is there too, but only for migrations; the Worker reaches the database through Hyperdrive.
+- `getDb` always reads the database. `getCachedDb` may read results up to 75 s old (Hyperdrive's default 60 s cache and 15 s stale window), so it serves only the public gallery and the stack page for visitors without a voter pass, never writes, auth or limits. A query calling `now()` or another non-immutable function is never cached.
 - `expect(...).toHaveLength` throws in this toolchain (chai 6.3.0 has the same const-reassignment bug); assert on `.length` with `toBe`.
 
 ## Design

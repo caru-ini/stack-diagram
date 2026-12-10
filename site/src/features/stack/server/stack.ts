@@ -6,7 +6,7 @@ import { and, arrayOverlaps, desc, eq, ne, sql } from "drizzle-orm";
 import { z } from "zod";
 
 import { clientKey } from "@/lib/client-key.ts";
-import { type Db, getDb } from "@/lib/db/client.ts";
+import { type Db, getCachedDb, getDb } from "@/lib/db/client.ts";
 import { stacks, votes } from "@/lib/db/schema.ts";
 import { toPublicStack } from "@/lib/public-stack.ts";
 
@@ -58,7 +58,9 @@ export const fetchStack = createServerFn({ method: "GET" })
     if (!success) {
       throw httpError(429, "Too many requests");
     }
-    const db = getDb();
+    const voter = await readVoter();
+    // A voter's own vote has to show in the score on the next load.
+    const db = voter ? getDb() : getCachedDb();
     const [stack] = await db
       .select()
       .from(stacks)
@@ -66,7 +68,6 @@ export const fetchStack = createServerFn({ method: "GET" })
     if (!stack) {
       throw notFound();
     }
-    const voter = await readVoter();
     const [related, myVote] = await Promise.all([
       relatedStacks(db, stack),
       voteOf(db, stack.id, voter?.id ?? null),

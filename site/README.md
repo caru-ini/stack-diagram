@@ -14,7 +14,7 @@ pnpm test
 pnpm build
 ```
 
-`pnpm dev` runs the site against real Cloudflare bindings, so it needs `wrangler login` and a `.dev.vars` file with the secrets listed below.
+`pnpm dev` runs the site against real Cloudflare bindings, so it needs `wrangler login`, a `.dev.vars` file with the secrets listed below, and a Postgres connection string in both `CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_HYPERDRIVE` and `CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_HYPERDRIVE_CACHED`.
 
 ## Setup
 
@@ -39,6 +39,7 @@ These are one-time, manual steps. Nothing in the repo creates cloud resources.
 6. API token: create one from the "Edit Cloudflare Workers" template, limited to this account. It goes to GitHub as `CLOUDFLARE_API_TOKEN`.
 7. Security → WAF → Rate limiting rules: one rule for `http.request.method eq "POST" and http.request.uri.path eq "/api/stacks"`, 5 requests per 10 seconds per IP, block. Turn on Bot Fight Mode.
 8. Notifications: add usage-based billing alerts for Workers, R2, Images and Workers AI.
+9. Hyperdrive: create two configs on Neon's direct connection string (not the pooled one), and put their ids in `wrangler.jsonc`: `stack-diagram-gallery` with `--caching-disabled` for `HYPERDRIVE`, and `stack-diagram-gallery-cached` with the default cache for `HYPERDRIVE_CACHED`. Give each `--origin-connection-limit=20`.
 
 ### Secrets
 
@@ -46,7 +47,7 @@ The Worker's secrets are encrypted in `.env.production`, which is committed. Its
 
 | Name                      | Value                                                                              |
 | ------------------------- | ---------------------------------------------------------------------------------- |
-| `DATABASE_URL`            | Neon pooled connection string                                                      |
+| `DATABASE_URL`            | Neon pooled connection string, for migrations only                                 |
 | `NEON_AUTH_BASE_URL`      | Neon Auth URL                                                                      |
 | `NEON_AUTH_COOKIE_SECRET` | Random, already set                                                                |
 | `POW_SECRET`              | Random, already set                                                                |

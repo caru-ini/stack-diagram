@@ -25,14 +25,15 @@ const DAY = 24 * 60 * 60 * 1000;
 
 // Rows a day old belong to long-expired challenges, so each use sweeps them.
 async function useChallenge(db: Db, challenge: string, ipHash: string) {
-  const [, inserted] = await db.batch([
-    db.delete(usedChallenges).where(lt(usedChallenges.createdAt, new Date(Date.now() - DAY))),
-    db
+  const hash = await sha256(challenge);
+  const inserted = await db.transaction(async (tx) => {
+    await tx.delete(usedChallenges).where(lt(usedChallenges.createdAt, new Date(Date.now() - DAY)));
+    return tx
       .insert(usedChallenges)
-      .values({ hash: await sha256(challenge), ipHash })
+      .values({ hash, ipHash })
       .onConflictDoNothing()
-      .returning({ hash: usedChallenges.hash }),
-  ]);
+      .returning({ hash: usedChallenges.hash });
+  });
   return inserted.length > 0;
 }
 

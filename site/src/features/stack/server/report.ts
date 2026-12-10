@@ -64,12 +64,12 @@ export const reportStack = createServerFn({ method: "POST" })
     if (inserted.length === 0) {
       return { ok: true };
     }
-    const [, standing] = await db.batch([
-      db
+    const standing = await db.transaction(async (tx) => {
+      await tx
         .update(stacks)
         .set({ reports: sql`${stacks.reports} + 1` })
-        .where(eq(stacks.id, data.id)),
-      db
+        .where(eq(stacks.id, data.id));
+      return tx
         .select({
           reporterHash: reports.reporterHash,
           reason: reports.reason,
@@ -77,8 +77,8 @@ export const reportStack = createServerFn({ method: "POST" })
         })
         .from(reports)
         .leftJoin(reporterStrikes, eq(reporterStrikes.reporterHash, reports.reporterHash))
-        .where(eq(reports.stackId, data.id)),
-    ]);
+        .where(eq(reports.stackId, data.id));
+    });
     const latest = {
       reason: data.reason,
       strikes: standing.find((row) => row.reporterHash === reporter)?.strikes ?? 0,

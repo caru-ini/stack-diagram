@@ -22,20 +22,19 @@ async function settle(db: Db, id: string, status: "published" | "hidden") {
             .where(eq(reports.stackId, id)),
         )
       : [];
-  const clearReports = db.delete(reports).where(eq(reports.stackId, id));
-  const update = db.update(stacks).set({ status, reports: 0 }).where(eq(stacks.id, id));
-  if (reporters.length === 0) {
-    await db.batch([clearReports, update]);
-    return;
-  }
-  const strike = db
-    .insert(reporterStrikes)
-    .values(reporters.map((reporterHash) => ({ reporterHash, strikes: 1 })))
-    .onConflictDoUpdate({
-      target: reporterStrikes.reporterHash,
-      set: { strikes: sql`${reporterStrikes.strikes} + 1`, updatedAt: new Date() },
-    });
-  await db.batch([strike, clearReports, update]);
+  await db.transaction(async (tx) => {
+    if (reporters.length > 0) {
+      await tx
+        .insert(reporterStrikes)
+        .values(reporters.map((reporterHash) => ({ reporterHash, strikes: 1 })))
+        .onConflictDoUpdate({
+          target: reporterStrikes.reporterHash,
+          set: { strikes: sql`${reporterStrikes.strikes} + 1`, updatedAt: new Date() },
+        });
+    }
+    await tx.delete(reports).where(eq(reports.stackId, id));
+    await tx.update(stacks).set({ status, reports: 0 }).where(eq(stacks.id, id));
+  });
 }
 
 export const moderate = createServerFn({ method: "POST" })
