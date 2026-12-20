@@ -34,9 +34,11 @@ Pull requests we close:
 
 ## The skill
 
-The scripts need Python 3.9+. `fetch_icons.py`, `build.py` and `share.py` use only the standard library; keep it that way. `render_png.py` needs Playwright with Chromium.
+The scripts need Python 3.9+. `fetch_icons.py`, `build.py` and `share.py` use only the standard library; keep it that way. `render_png.py` and `to_drawio.py` need Playwright with Chromium.
 
 Test a change by drawing a diagram with it, the way the agent does in `SKILL.md`: fetch the icons, build the HTML, render the PNGs, and look at them. When the change affects what a diagram looks like, upload the light and dark PNG to the pull request. Don't commit them.
+
+To look at what `to_drawio.py` writes, render the .drawio on your machine: load draw.io's viewer (`viewer-static.min.js` from a pinned jgraph/drawio release) into a page in Playwright and screenshot it. Don't script app.diagrams.net.
 
 ### Adding an icon source
 
