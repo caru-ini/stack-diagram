@@ -18,7 +18,10 @@ jobs:
         working-directory: skills
         run: zip -r ../stack-diagram.zip stack-diagram
 
+      # GitHub's generated notes list only merged PRs; the tag's section of CHANGELOG.md goes above them
       - name: Create release
-        run: gh release create "$GITHUB_REF_NAME" stack-diagram.zip --generate-notes
+        run: |
+          notes=$(awk -v tag="$GITHUB_REF_NAME" '$1 == "##" { on = ($2 == tag); next } on' CHANGELOG.md)
+          gh release create "$GITHUB_REF_NAME" stack-diagram.zip --generate-notes --notes "$notes"
         env:
           GH_TOKEN: ${{ github.token }}
