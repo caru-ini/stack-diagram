@@ -97,9 +97,9 @@ Claude Code、Codex、Cursor など、[スキルに対応したエージェン�
 
 - **公式ロゴを自動で取得します。** [svgl](https://svgl.app)、[devicon](https://devicon.dev)、[gilbarbara/logos](https://github.com/gilbarbara/logos) の順に探すか、ブランド自身のリポジトリから取得します。AWS、Google Cloud、Azure、Kubernetes、CNCF プロジェクトのアイコンは、各ベンダーの公式パッケージから取得します（[AWS](https://aws.amazon.com/architecture/icons/)、[Google Cloud](https://cloud.google.com/icons)、[Azure](https://learn.microsoft.com/en-us/azure/architecture/icons/)、[Kubernetes](https://github.com/kubernetes/community/tree/master/icons)、[CNCF](https://github.com/cncf/artwork)）。Databricks にはアイコンパッケージがありません。そのため Databricks の製品アイコンには、databricks.com にある Databricks 自身のアートワークを使います。探すときはコミュニティの [databricks-architecture-icons](https://github.com/oieduardorabelo/databricks-architecture-icons) カタログを使います。Tencent Cloud のアイコンは、Tencent Cloud 自身の[アイコンライブラリ](https://cloud.tencent.com/act/event/icons)から取得します。Alibaba Cloud はアイコンパッケージを公開していないため、同社のデザインセンターが iconfont.cn で公開している[コレクション](https://www.iconfont.cn/collections/detail?cid=21408)から取得します。ロゴの色を変えたり描き直したりはしません。
 - **矢印が文字に重なりません。** 線はラベルを避けて引きます。エージェントは図をレンダリングして確認してから渡します。
-- **必要な形式で受け取れます。** 単体で完結する HTML ファイル（既定）、PNG、依存のない React コンポーネント、アーティファクトから選べます。
+- **必要な形式で受け取れます。** 単体で完結する HTML ファイル（既定）、PNG、依存のない React コンポーネント、アーティファクト、手で直せる draw.io ファイルから選べます。
 
-Python 3.9 以上と、ロゴを取得するためのネットワーク接続が必要です。PNG の書き出しには Playwright と Chromium を使います。
+Python 3.9 以上と、ロゴを取得するためのネットワーク接続が必要です。PNG と draw.io の書き出しには Playwright と Chromium を使います。
 
 ## スターの推移
 

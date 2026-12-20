@@ -97,9 +97,9 @@ Claude Code, Codex, Cursor 등 [스킬을 지원하는 에이전트](https://age
 
 - **공식 로고를 자동으로 가져옵니다.** [svgl](https://svgl.app), [devicon](https://devicon.dev), [gilbarbara/logos](https://github.com/gilbarbara/logos) 순서로 찾거나, 브랜드 자체 저장소에서 가져옵니다. AWS, Google Cloud, Azure, Kubernetes, CNCF 프로젝트 아이콘은 각 벤더의 공식 패키지에서 가져옵니다: [AWS](https://aws.amazon.com/architecture/icons/), [Google Cloud](https://cloud.google.com/icons), [Azure](https://learn.microsoft.com/en-us/azure/architecture/icons/), [Kubernetes](https://github.com/kubernetes/community/tree/master/icons), [CNCF](https://github.com/cncf/artwork). Databricks는 아이콘 패키지가 없어서, Databricks 제품 아이콘에는 databricks.com에 있는 Databricks 자체 아트워크를 사용합니다. 아이콘은 커뮤니티의 [databricks-architecture-icons](https://github.com/oieduardorabelo/databricks-architecture-icons) 카탈로그로 찾습니다. Tencent Cloud 아이콘은 Tencent Cloud의 자체 [아이콘 라이브러리](https://cloud.tencent.com/act/event/icons)에서 가져옵니다. Alibaba Cloud는 아이콘 패키지를 공개하지 않으므로, Alibaba Cloud 디자인 센터가 iconfont.cn에 공개한 [컬렉션](https://www.iconfont.cn/collections/detail?cid=21408)에서 가져옵니다. 색을 바꾸거나 다시 그리지 않습니다.
 - **화살표가 텍스트를 가로지르지 않습니다.** 선은 라벨을 피해서 그리며, 에이전트가 다이어그램을 렌더링해 확인한 뒤에 넘겨 줍니다.
-- **원하는 형식으로 받을 수 있습니다.** 자체 완결형 HTML 파일(기본값), PNG, 의존성 없는 React 컴포넌트, 아티팩트 중에서 고를 수 있습니다.
+- **원하는 형식으로 받을 수 있습니다.** 자체 완결형 HTML 파일(기본값), PNG, 의존성 없는 React 컴포넌트, 아티팩트, 손으로 고칠 수 있는 draw.io 파일 중에서 고를 수 있습니다.
 
-Python 3.9 이상과 로고를 받기 위한 네트워크 연결이 필요합니다. PNG 내보내기에는 Playwright와 Chromium을 사용합니다.
+Python 3.9 이상과 로고를 받기 위한 네트워크 연결이 필요합니다. PNG와 draw.io 내보내기에는 Playwright와 Chromium을 사용합니다.
 
 ## 스타 추이
 

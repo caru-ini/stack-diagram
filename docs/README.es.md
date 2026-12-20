@@ -97,9 +97,9 @@ Después de dibujar el diagrama, el agente te ofrecerá una vez publicarlo en la
 
 - **Logotipos oficiales, obtenidos automáticamente.** Se buscan en [svgl](https://svgl.app), luego en [devicon](https://devicon.dev), [gilbarbara/logos](https://github.com/gilbarbara/logos) o en el repositorio oficial de la marca. Los iconos de AWS, Google Cloud, Azure, Kubernetes y los proyectos de CNCF provienen de los paquetes oficiales de cada proveedor: [AWS](https://aws.amazon.com/architecture/icons/), [Google Cloud](https://cloud.google.com/icons), [Azure](https://learn.microsoft.com/en-us/azure/architecture/icons/), [Kubernetes](https://github.com/kubernetes/community/tree/master/icons) y [CNCF](https://github.com/cncf/artwork). Databricks no ofrece un paquete de iconos, por lo que sus iconos de producto se obtienen de las ilustraciones de databricks.com mediante el catálogo comunitario [databricks-architecture-icons](https://github.com/oieduardorabelo/databricks-architecture-icons). Los iconos de Tencent Cloud provienen de [su propia biblioteca de iconos](https://cloud.tencent.com/act/event/icons), y los de Alibaba Cloud, de la [colección en iconfont.cn](https://www.iconfont.cn/collections/detail?cid=21408) de su centro de diseño, ya que Alibaba no publica ningún paquete. Los logotipos nunca se recolorean ni se redibujan.
 - **Las flechas no atraviesan el texto.** Las líneas rodean las etiquetas; el agente renderiza y revisa el diagrama antes de entregarlo.
-- **El formato que necesitas.** Un archivo HTML independiente (predeterminado), PNG, un componente React sin dependencias o un artefacto.
+- **El formato que necesitas.** Un archivo HTML independiente (predeterminado), PNG, un componente React sin dependencias, un artefacto o un archivo de draw.io para editarlo a mano.
 
-Se requiere Python 3.9 o posterior y acceso a Internet para obtener los logotipos. La exportación a PNG utiliza Playwright con Chromium.
+Se requiere Python 3.9 o posterior y acceso a Internet para obtener los logotipos. La exportación a PNG y a draw.io utiliza Playwright con Chromium.
 
 ## Historial de estrellas
 

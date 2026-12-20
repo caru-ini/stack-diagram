@@ -97,9 +97,9 @@ npx skills add caru-ini/stack-diagram
 
 - **自动获取官方 Logo。** 依次从 [svgl](https://svgl.app)、[devicon](https://devicon.dev)、[gilbarbara/logos](https://github.com/gilbarbara/logos) 获取，或从品牌自己的代码仓库获取。AWS、Google Cloud、Azure、Kubernetes 和 CNCF 项目的图标来自各厂商的官方图标包：[AWS](https://aws.amazon.com/architecture/icons/)、[Google Cloud](https://cloud.google.com/icons)、[Azure](https://learn.microsoft.com/en-us/azure/architecture/icons/)、[Kubernetes](https://github.com/kubernetes/community/tree/master/icons)、[CNCF](https://github.com/cncf/artwork)。Databricks 没有图标包，因此 Databricks 产品图标使用 databricks.com 上 Databricks 自己的图稿，借助社区维护的 [databricks-architecture-icons](https://github.com/oieduardorabelo/databricks-architecture-icons) 目录找到。腾讯云图标来自腾讯云自己的[图标库](https://cloud.tencent.com/act/event/icons)。阿里云没有发布图标包，因此阿里云图标来自其设计中心在 iconfont.cn 上发布的[图标集](https://www.iconfont.cn/collections/detail?cid=21408)。从不重新着色或重绘。
 - **箭头不会穿过文字。** 连线会绕开标签，智能体会先渲染并检查图表，再交给你。
-- **输出你需要的格式。** 自包含的 HTML 文件（默认）、PNG、无依赖的 React 组件，或 Artifact。
+- **输出你需要的格式。** 自包含的 HTML 文件（默认）、PNG、无依赖的 React 组件、Artifact，或可以手动编辑的 draw.io 文件。
 
-需要 Python 3.9+，并需联网获取 Logo。导出 PNG 需要 Playwright 和 Chromium。
+需要 Python 3.9+，并需联网获取 Logo。导出 PNG 和 draw.io 需要 Playwright 和 Chromium。
 
 ## Star 历史
 

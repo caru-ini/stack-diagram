@@ -97,9 +97,9 @@ After drawing, the agent offers once to post the diagram to the public gallery a
 
 - **Official logos, fetched for you.** From [svgl](https://svgl.app), then [devicon](https://devicon.dev), then [gilbarbara/logos](https://github.com/gilbarbara/logos), or the brand's own repository. AWS, Google Cloud, Azure, Kubernetes and CNCF project icons come from each vendor's own package: [AWS](https://aws.amazon.com/architecture/icons/), [Google Cloud](https://cloud.google.com/icons), [Azure](https://learn.microsoft.com/en-us/azure/architecture/icons/), [Kubernetes](https://github.com/kubernetes/community/tree/master/icons), [CNCF](https://github.com/cncf/artwork). Databricks has no icon package, so Databricks product icons are its own artwork from databricks.com, found through the community [databricks-architecture-icons](https://github.com/oieduardorabelo/databricks-architecture-icons) catalog. Tencent Cloud icons come from [its own icon library](https://cloud.tencent.com/act/event/icons), and Alibaba Cloud icons from its design center's [collection on iconfont.cn](https://www.iconfont.cn/collections/detail?cid=21408), since Alibaba publishes no package. Never recolored or redrawn.
 - **No arrows through text.** Lines are routed around labels, and the agent renders the diagram and checks it before handing it over.
-- **The format you need.** A self-contained HTML file (default), PNG, a dependency-free React component, or an Artifact.
+- **The format you need.** A self-contained HTML file (default), PNG, a dependency-free React component, an Artifact, or a draw.io file to edit by hand.
 
-Requires Python 3.9+ and network access for the logos. PNG export uses Playwright with Chromium.
+Requires Python 3.9+ and network access for the logos. PNG and draw.io export use Playwright with Chromium.
 
 ## Star history
 
