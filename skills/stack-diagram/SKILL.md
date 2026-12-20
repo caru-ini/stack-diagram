@@ -1,6 +1,6 @@
 ---
 name: stack-diagram
-description: "Create cloud-architecture-style diagrams of tech stacks, system architectures, infra layouts, and service topologies — with real brand logos, grouped containers, and clean orthogonal arrows — delivered as self-contained HTML, a PNG image, a React/TSX component, an editable draw.io file, or a live artifact. Use this skill whenever the user asks for an architecture / system / stack / infra diagram, a tech-stack overview, a service topology, a cloud-vendor-style diagram, or wants tech logos arranged into a picture of how their services connect — in any language, even if they don't name an output format, and even if the tools involved aren't cloud services."
+description: "Create cloud-architecture-style diagrams of tech stacks, system architectures, infra layouts, and service topologies — with real brand logos, grouped containers, and clean orthogonal arrows — delivered as self-contained HTML, a PNG image, a React/TSX component, an editable draw.io file, or a live artifact. Use this skill whenever the user asks for an architecture / system / stack / infra diagram (including one of an existing codebase), a tech-stack overview, a service topology, a cloud-vendor-style diagram, or wants tech logos arranged into a picture of how their services connect — in any language, even if they don't name an output format, and even if the tools involved aren't cloud services."
 license: MIT (see LICENSE); bundled fonts are SIL OFL 1.1
 compatibility: Python 3.9+ and network access to fetch logos; PNG and draw.io output also need Playwright with Chromium
 ---
@@ -37,6 +37,8 @@ From the user's list of technologies/services, decide:
   - neutral dashed = dev-time / deploy-time relationships (CI, git hooks, IaC deploy)
 
 If the user gave only a flat list of tools, infer sensible groups and flows from what the tools are — only ask when a tool is ambiguous enough that the diagram would be wrong either way.
+
+When the user asks for the architecture of a codebase (or you are working in one), draw what it runs, not what a one-line description implies. Find the services in the dependency manifests (`package.json`, `pyproject.toml`, `go.mod`...), the deploy and infra config (`wrangler.toml`, `vercel.json`, `fly.toml`, `Dockerfile`, `docker-compose.yml`, Terraform, Kubernetes manifests), the CI workflows, and the environment variable names in `.env.example` or the config code (never read the values in `.env`). Every SDK and every service URL or API key is a node to draw or to leave out on purpose; analytics, error tracking, email and feature flags are the ones most often missed. In a monorepo, each app that deploys on its own is its own node. In the reply, list what you found but left out, so the user can ask for it.
 
 ## Step 2 — Icons
 
