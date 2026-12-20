@@ -21,6 +21,8 @@ VS Code draw.io extension. Needs Playwright with Chromium, set up as for render_
 import html, pathlib, re, sys
 from xml.sax.saxutils import quoteattr
 
+# python -I and PYTHONSAFEPATH leave the script's own folder off sys.path
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 from render_png import launch
 
 FONTS = {"Geist": "https://fonts.googleapis.com/css2?family=Geist:wght@400;700",
@@ -314,7 +316,7 @@ def main():
     try:
         from playwright.sync_api import sync_playwright
     except ImportError:
-        sys.exit("playwright not installed — see setup notes in render_png.py")
+        sys.exit("playwright not installed: see setup notes in render_png.py")
     with sync_playwright() as p:
         b = launch(p)
         page = b.new_page()
